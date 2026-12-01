@@ -218,7 +218,7 @@ function isShown(row){
    1. Rows dated today replace that weekday's rows (an override).
    2. A row with Category "Closed" on today's date shows a closed notice only. */
 function pickToday(rows, t){
-  const usable = rows.filter(isShown).map(r=>({...r, _day:readDay(r.day)})).filter(r=>r._day);
+  const usable = rows.filter(r=>r.dish||r.description).filter(isShown).map(r=>({...r, _day:readDay(r.day)})).filter(r=>r._day);
   const dated = usable.filter(r=>r._day.type==="date" && r._day.key===t.key);
   const weekly = usable.filter(r=>r._day.type==="dow" && r._day.dow===t.dow);
 

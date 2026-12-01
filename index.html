@@ -196,7 +196,7 @@ function parseCSV(text){
 /* Turns the Day cell into {type:"date", key} | {type:"dow", dow} | {type:"every"} | null */
 function readDay(raw){
   const v = (raw||"").trim().toLowerCase();
-  if(!v) return null;
+  if(!v || v==="today") return {type:"every"};
   if(EVERYDAY.includes(v)) return {type:"every"};
   const full = DAY_NAMES.indexOf(v);
   if(full>=0) return {type:"dow", dow:full};
@@ -227,7 +227,7 @@ function pickToday(rows, t){
 
   const datedItems = dated.filter(r=>(r.category||"").toLowerCase()!=="note");
   const base = datedItems.length ? dated : dated.concat(weekly);
-  return {closed:null, items: base};
+  return {closed:null, items: usable.filter(r=>r._day.type==="every").concat(base)};
 }
 
 /* "MP", "Market", "Market Price", "AQ", "Ask" in the Price column → Market Price label */

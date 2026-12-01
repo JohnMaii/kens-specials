@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Today's Specials · Ken's Japanese Restaurant</title>
+<meta name="description" content="Today's specials at Ken's Japanese Restaurant">
+<meta name="theme-color" content="#1c1a17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c1a17;
+    --paper:#f6f1e7;
+    --paper-2:#efe7d6;
+    --line:#d9ccb3;
+    --text:#2a2621;
+    --muted:#6f665a;
+    --red:#b3261e;
+    --gold:#a07a2c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:28px 16px 40px}
+  header{text-align:center;color:var(--paper);padding:8px 0 22px}
+  .brand{
+    font-family:"Shippori Mincho",Georgia,serif;
+    font-weight:700;font-size:30px;letter-spacing:.02em;margin:0;
+  }
+  .brand-sub{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#cbbf9f;margin-top:6px}
+  .card{
+    background:var(--paper);
+    border-radius:14px;
+    padding:26px 22px 22px;
+    position:relative;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);
+  }
+  .hanko{
+    position:absolute;top:-18px;right:20px;
+    width:56px;height:56px;border-radius:10px;
+    background:var(--red);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Shippori Mincho",serif;font-size:15px;line-height:1.05;text-align:center;
+    transform:rotate(6deg);box-shadow:0 4px 12px rgba(0,0,0,.25);
+  }
+  .title{
+    font-family:"Shippori Mincho",Georgia,serif;
+    font-size:26px;margin:0 0 2px;color:var(--ink);
+  }
+  .date{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .note{
+    background:var(--paper-2);border-left:4px solid var(--gold);
+    padding:12px 14px;border-radius:6px;margin:0 0 18px;font-size:15px;line-height:1.45;
+  }
+  .note strong{display:block;margin-bottom:2px}
+  .closed{border-left-color:var(--red)}
+  .group{margin-top:20px}
+  .group:first-of-type{margin-top:4px}
+  .group h2{
+    font-size:12px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--red);margin:0 0 6px;font-weight:600;
+    display:flex;align-items:center;gap:10px;
+  }
+  .group h2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .item{padding:12px 0;border-bottom:1px dashed var(--line)}
+  .item:last-child{border-bottom:0}
+  .row{display:flex;align-items:baseline;gap:12px}
+  .name{font-family:"Shippori Mincho",Georgia,serif;font-size:19px;font-weight:700;color:var(--ink);flex:1;line-height:1.25}
+  .price{font-weight:600;font-size:16px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .price.mp{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);border:1.5px solid var(--red);border-radius:999px;padding:3px 9px}
+  .desc{color:var(--muted);font-size:14.5px;line-height:1.5;margin-top:4px}
+  .empty{color:var(--muted);text-align:center;padding:24px 0;font-size:15px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .btn{
+    flex:1 1 180px;text-align:center;text-decoration:none;
+    padding:14px 16px;border-radius:10px;font-weight:600;font-size:15px;
+    border:1.5px solid var(--ink);color:var(--ink);background:transparent;
+  }
+  .btn.primary{background:var(--ink);color:var(--paper)}
+  footer{color:#9b917f;text-align:center;font-size:12px;margin-top:22px;line-height:1.6}
+  .sample-flag{
+    background:#fff3c4;color:#6b5300;border-radius:6px;padding:8px 10px;
+    font-size:12.5px;margin:0 0 16px;text-align:center;
+  }
+  .loading{color:var(--muted);text-align:center;padding:28px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 class="brand" id="brand">Ken's Japanese Restaurant</h1>
+    <div class="brand-sub">Daily Specials</div>
+  </header>
+
+  <main class="card" aria-live="polite">
+    <div class="hanko" aria-hidden="true">本日<br>特選</div>
+    <h2 class="title">Today's Specials</h2>
+    <p class="date" id="date"></p>
+    <div id="content"><div class="loading">Loading today's specials…</div></div>
+    <div class="actions" id="actions"></div>
+  </main>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+const SETTINGS = {
+  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/17H0xVdo2c8ez1pxp01Qa43yOdcMx9E-bSwDAWtUx_Vc/gviz/tq?tqx=out:csv",
+
+  RESTAURANT_NAME: "Ken's Japanese Restaurant",
+  PHONE_DISPLAY: "(909) 989-3019",
+  PHONE_TEL: "+19099893019",
+
+  // Optional: link to your online reservations page. Leave "" to hide the button.
+  RESERVE_URL: "",
+
+  // Day is decided by restaurant time, not the guest's phone.
+  TIME_ZONE: "America/Los_Angeles",
+
+  // How often an open page re-checks the sheet (minutes).
+  REFRESH_MINUTES: 10
+};
+
+/* Sample rows, used only when SHEET_CSV_URL is empty. */
+const SAMPLE_CSV = `Day,Category,Dish,Description,Price,Show
+Monday,Lunch,Chicken Katsu Bento,"Crispy chicken cutlet, rice, salad, miso soup",$14.95,Yes
+Monday,Dinner,Hamachi Kama,Grilled yellowtail collar with ponzu,$16.00,Yes
+Tuesday,Lunch,Salmon Teriyaki Bento,"Grilled salmon, rice, salad, miso soup",$15.95,Yes
+Tuesday,Dinner,Spicy Tuna Crispy Rice,Four pieces with jalapeño and eel sauce,$13.00,Yes
+Wednesday,Lunch,Beef Udon,Hot udon with sweet simmered beef and scallion,$13.95,Yes
+Wednesday,Dinner,Chef's Nigiri Flight,Five pieces of today's best fish,$24.00,Yes
+Thursday,Lunch,Chirashi Bowl,Assorted sashimi over sushi rice,$18.95,Yes
+Thursday,Dinner,Black Cod Miso,Marinated 48 hours and broiled,$26.00,Yes
+Friday,Lunch,Tempura Bento,"Shrimp and vegetable tempura, rice, miso soup",$15.95,Yes
+Friday,Dinner,Toro Special,Bluefin toro — ask your server what's in today,MP,Yes
+Saturday,Dinner,Uni Spoon,Santa Barbara uni with quail egg and ponzu,$12.00,Yes
+Saturday,Dinner,Wagyu Tataki,Seared wagyu with garlic ponzu,$22.00,Yes
+Sunday,Dinner,Family Sushi Platter,"24 pieces of nigiri and rolls, great for sharing",$58.00,Yes
+12/24/2026,Note,Christmas Eve,Holiday menu only tonight. Reservations recommended.,,Yes
+12/25/2026,Closed,Closed for Christmas,We'll see you on the 26th. Merry Christmas!,,Yes`;
+
+
+const DAY_NAMES = ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+const DAY_ALIASES = {sun:0,mon:1,tue:2,tues:2,wed:3,thu:4,thur:4,thurs:4,fri:5,sat:6};
+const EVERYDAY = ["everyday","every day","daily","all","any"];
+
+function todayInfo(){
+  const parts = new Intl.DateTimeFormat("en-US",{
+    timeZone:SETTINGS.TIME_ZONE, year:"numeric", month:"numeric", day:"numeric", weekday:"long"
+  }).formatToParts(new Date());
+  const get = t => (parts.find(p=>p.type===t)||{}).value;
+  const y = +get("year"), m = +get("month"), d = +get("day");
+  const weekday = get("weekday");
+  return {
+    y, m, d,
+    key: `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`,
+    dow: DAY_NAMES.indexOf(weekday.toLowerCase()),
+    label: new Intl.DateTimeFormat("en-US",{timeZone:SETTINGS.TIME_ZONE, weekday:"long", month:"long", day:"numeric", year:"numeric"}).format(new Date())
+  };
+}
+
+/* Small CSV parser that handles quotes, commas and line breaks inside cells. */
+function parseCSV(text){
+  const rows=[]; let row=[], cell="", q=false;
+  text = text.replace(/^﻿/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; }
+      else cell+=c;
+    }else{
+      if(c==='"') q=true;
+      else if(c===','){ row.push(cell); cell=""; }
+      else if(c==='\n'){ row.push(cell); rows.push(row); row=[]; cell=""; }
+      else if(c==='\r'){ /* skip */ }
+      else cell+=c;
+    }
+  }
+  if(cell!=="" || row.length){ row.push(cell); rows.push(row); }
+  if(!rows.length) return [];
+  const head = rows[0].map(h=>h.trim().toLowerCase());
+  return rows.slice(1)
+    .filter(r=>r.some(v=>v.trim()!==""))
+    .map(r=>{ const o={}; head.forEach((h,i)=>o[h]=(r[i]||"").trim()); return o; });
+}
+
+/* Turns the Day cell into {type:"date", key} | {type:"dow", dow} | {type:"every"} | null */
+function readDay(raw){
+  const v = (raw||"").trim().toLowerCase();
+  if(!v) return null;
+  if(EVERYDAY.includes(v)) return {type:"every"};
+  const full = DAY_NAMES.indexOf(v);
+  if(full>=0) return {type:"dow", dow:full};
+  if(v in DAY_ALIASES) return {type:"dow", dow:DAY_ALIASES[v]};
+  let m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(m) return {type:"date", key:`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`};
+  m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if(m){ const y = m[3].length===2 ? "20"+m[3] : m[3];
+    return {type:"date", key:`${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`}; }
+  return null;
+}
+
+function isShown(row){
+  const s=(row.show||"").trim().toLowerCase();
+  return !(s==="no"||s==="n"||s==="false"||s==="hide"||s==="0");
+}
+
+/* Rules:
+   1. Rows dated today replace that weekday's rows (an override).
+   2. A row with Category "Closed" on today's date shows a closed notice only. */
+function pickToday(rows, t){
+  const usable = rows.filter(isShown).map(r=>({...r, _day:readDay(r.day)})).filter(r=>r._day);
+  const dated = usable.filter(r=>r._day.type==="date" && r._day.key===t.key);
+  const weekly = usable.filter(r=>r._day.type==="dow" && r._day.dow===t.dow);
+
+  const closed = dated.find(r=>(r.category||"").toLowerCase()==="closed");
+  if(closed) return {closed, items:[]};
+
+  const datedItems = dated.filter(r=>(r.category||"").toLowerCase()!=="note");
+  const base = datedItems.length ? dated : dated.concat(weekly);
+  return {closed:null, items: base};
+}
+
+/* "MP", "Market", "Market Price", "AQ", "Ask" in the Price column → Market Price label */
+const MP_WORDS = ["mp","m.p.","market","market price","marketprice","aq","a.q.","ask","ask server","seasonal price"];
+function priceHTML(raw){
+  const v = (raw||"").trim();
+  if(!v) return "";
+  if(MP_WORDS.includes(v.toLowerCase())) return `<div class="price mp">Market Price</div>`;
+  return `<div class="price">${esc(v)}</div>`;
+}
+
+function esc(s){ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function render(rows, isSample){
+  const t = todayInfo();
+  document.getElementById("date").textContent = t.label;
+  const box = document.getElementById("content");
+  const {closed, items} = pickToday(rows, t);
+  let html = isSample ? `<div class="sample-flag">Preview with sample specials. Add your Google Sheet link to go live.</div>` : "";
+
+  if(closed){
+    html += `<div class="note closed"><strong>${esc(closed.dish||"Closed today")}</strong>${esc(closed.description)}</div>`;
+    box.innerHTML = html; return;
+  }
+
+  const notes = items.filter(r=>(r.category||"").toLowerCase()==="note");
+  const dishes = items.filter(r=>(r.category||"").toLowerCase()!=="note");
+
+  notes.forEach(n=>{
+    html += `<div class="note">${n.dish?`<strong>${esc(n.dish)}</strong>`:""}${esc(n.description)}</div>`;
+  });
+
+  if(!dishes.length){
+    html += `<div class="empty">No specials posted for today yet.<br>Please ask your server about today's fresh selections.</div>`;
+  }else{
+    const groups = []; const byName = {};
+    dishes.forEach(r=>{
+      const g = r.category || "Specials";
+      if(!byName[g]){ byName[g]=[]; groups.push(g); }
+      byName[g].push(r);
+    });
+    groups.forEach(g=>{
+      html += `<section class="group"><h2>${esc(g)}</h2>`;
+      byName[g].forEach(r=>{
+        html += `<div class="item"><div class="row"><div class="name">${esc(r.dish)}</div>${priceHTML(r.price)}</div>${r.description?`<div class="desc">${esc(r.description)}</div>`:""}</div>`;
+      });
+      html += `</section>`;
+    });
+  }
+  box.innerHTML = html;
+}
+
+function renderChrome(){
+  document.getElementById("brand").textContent = SETTINGS.RESTAURANT_NAME;
+  const a = [];
+  if(SETTINGS.PHONE_TEL) a.push(`<a class="btn ${SETTINGS.RESERVE_URL?"":"primary"}" href="tel:${esc(SETTINGS.PHONE_TEL)}">Call ${esc(SETTINGS.PHONE_DISPLAY)}</a>`);
+  if(SETTINGS.RESERVE_URL) a.unshift(`<a class="btn primary" href="${esc(SETTINGS.RESERVE_URL)}">Reserve a table</a>`);
+  document.getElementById("actions").innerHTML = a.join("");
+  document.getElementById("footer").innerHTML = `Specials change daily and may sell out.<br>${esc(SETTINGS.RESTAURANT_NAME)}`;
+}
+
+const CACHE_KEY = "kens-specials-csv";
+function cacheGet(){ try{ return localStorage.getItem(CACHE_KEY); }catch(e){ return null; } }
+function cacheSet(v){ try{ localStorage.setItem(CACHE_KEY, v); }catch(e){} }
+
+async function load(){
+  if(!SETTINGS.SHEET_CSV_URL){ render(parseCSV(SAMPLE_CSV), true); return; }
+  try{
+    const sep = SETTINGS.SHEET_CSV_URL.includes("?") ? "&" : "?";
+    const res = await fetch(SETTINGS.SHEET_CSV_URL + sep + "nocache=" + Date.now(), {cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const text = await res.text();
+    if(/^\s*<!doctype html|^\s*<html/i.test(text)) throw new Error("Link is not a CSV");
+    cacheSet(text);
+    render(parseCSV(text), false);
+  }catch(err){
+    console.error("Could not load specials:", err);
+    const cached = cacheGet();
+    if(cached){ render(parseCSV(cached), false); }
+    else{
+      document.getElementById("date").textContent = todayInfo().label;
+      document.getElementById("content").innerHTML =
+        `<div class="empty">Today's specials are being updated.<br>Please ask your server, or call us.</div>`;
+    }
+  }
+}
+
+renderChrome();
+load();
+
+/* Keep an open page fresh: re-check the sheet, and flip to the new day at midnight. */
+let lastKey = todayInfo().key;
+setInterval(load, SETTINGS.REFRESH_MINUTES*60*1000);
+setInterval(()=>{ const k=todayInfo().key; if(k!==lastKey){ lastKey=k; load(); } }, 60*1000);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) load(); });
+</script>
+</body>
+</html>

@@ -118,7 +118,7 @@ const SETTINGS = {
 
   RESTAURANT_NAME: "Ken's Japanese Restaurant",
   PHONE_DISPLAY: "(909) 989-3019",
-  PHONE_TEL: "+19099893019",
+  PHONE_TEL: "",
 
   // Optional: link to your online reservations page. Leave "" to hide the button.
   RESERVE_URL: "",
@@ -265,12 +265,12 @@ function render(rows, isSample){
   }else{
     const groups = []; const byName = {};
     dishes.forEach(r=>{
-      const g = r.category || "Specials";
+      const g = "";
       if(!byName[g]){ byName[g]=[]; groups.push(g); }
       byName[g].push(r);
     });
     groups.forEach(g=>{
-      html += `<section class="group"><h2>${esc(g)}</h2>`;
+      html += `<section class="group">${g?`<h2>${esc(g)}</h2>`:""}`;
       byName[g].forEach(r=>{
         html += `<div class="item"><div class="row"><div class="name">${esc(r.dish)}</div>${priceHTML(r.price)}</div>${r.description?`<div class="desc">${esc(r.description)}</div>`:""}</div>`;
       });

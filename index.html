@@ -286,7 +286,7 @@ function renderChrome(){
   if(SETTINGS.PHONE_TEL) a.push(`<a class="btn ${SETTINGS.RESERVE_URL?"":"primary"}" href="tel:${esc(SETTINGS.PHONE_TEL)}">Call ${esc(SETTINGS.PHONE_DISPLAY)}</a>`);
   if(SETTINGS.RESERVE_URL) a.unshift(`<a class="btn primary" href="${esc(SETTINGS.RESERVE_URL)}">Reserve a table</a>`);
   document.getElementById("actions").innerHTML = a.join("");
-  document.getElementById("footer").innerHTML = `Specials change daily and may sell out.<br>${esc(SETTINGS.RESTAURANT_NAME)}`;
+  document.getElementById("footer").innerHTML = `Specials change daily and may sell out. Please ask your server about today’s specials.<br>${esc(SETTINGS.RESTAURANT_NAME)}`;
 }
 
 const CACHE_KEY = "kens-specials-csv";

@@ -323,6 +323,7 @@ let lastKey = todayInfo().key;
 setInterval(load, SETTINGS.REFRESH_MINUTES*60*1000);
 setInterval(()=>{ const k=todayInfo().key; if(k!==lastKey){ lastKey=k; load(); } }, 60*1000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) load(); });
+if(window.parent!==window){ const ph=()=>{ try{ parent.postMessage({kensSpecialsHeight: Math.ceil(document.querySelector(".wrap").getBoundingClientRect().height)},"*"); }catch(e){} }; new ResizeObserver(ph).observe(document.querySelector(".wrap")); ph(); }
 </script>
 </body>
 </html>
